@@ -32,5 +32,4 @@ pub struct CpuSnapshot {
     pub temp_source: Option<String>,
     pub load_avg: [f64; 3],
     pub processes_running: u32,
-    pub processes_total: u32,
 }

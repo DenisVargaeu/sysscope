@@ -98,7 +98,6 @@ fn collect_block_devices() -> Vec<BlockDeviceInfo> {
             vendor,
             size_bytes,
             kind,
-            removable,
             partitions,
         });
     }

@@ -3,18 +3,16 @@ use gtk4::prelude::*;
 use crate::models::system::SystemSnapshot;
 use crate::system::format::{format_bytes, format_bytes_compact};
 use crate::ui::widgets::live_graph::{LiveGraph, Rgb, ScaleMode};
-use crate::ui::widgets::metric_card::{card_box, eyebrow_label, kv_row, legend_item, StatTile};
+use crate::ui::widgets::metric_card::{card_box, eyebrow_label, kv_row, legend_item};
+use crate::ui::widgets::ring_gauge::RingGauge;
 use crate::ui::widgets::usage_bar::UsageBar;
 
-/// Memory and swap monitoring page with live graph and detailed `/proc/meminfo` breakdown.
+/// Bento Memory & Swap page with dual radial gauges, live 60s oscilloscope, and meminfo breakdown.
 #[derive(Clone)]
 pub struct MemoryPage {
     root: gtk4::ScrolledWindow,
-    used_tile: StatTile,
-    avail_tile: StatTile,
-    cache_tile: StatTile,
-    swap_tile: StatTile,
-
+    ram_dial: RingGauge,
+    swap_dial: RingGauge,
     graph: LiveGraph,
 
     ram_bar: UsageBar,
@@ -34,34 +32,42 @@ pub struct MemoryPage {
 
 impl MemoryPage {
     pub fn new() -> Self {
-        let content = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+        let content = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
         content.set_margin_top(14);
-        content.set_margin_bottom(18);
+        content.set_margin_bottom(16);
         content.set_margin_start(16);
         content.set_margin_end(16);
 
-        // ---- Row 1: KPI Tiles ----
-        let kpi_grid = gtk4::Grid::builder()
-            .column_spacing(10)
-            .row_spacing(10)
+        // ---- Bento Hero Row: 4-col Dual Dials + 8-col Dual-Series Live Oscilloscope ----
+        let hero_grid = gtk4::Grid::builder()
+            .column_spacing(14)
+            .row_spacing(14)
             .column_homogeneous(true)
             .build();
 
-        let used_tile = StatTile::new("Used RAM", "—", "0.0% of total");
-        let avail_tile = StatTile::new("Available", "—", "Ready for apps");
-        let cache_tile = StatTile::new("Cache & Buffers", "—", "Reclaimable");
-        let swap_tile = StatTile::new("Swap Used", "—", "Virtual memory");
+        let dials_card = card_box(10);
+        dials_card.append(&eyebrow_label("Live Allocation"));
 
-        kpi_grid.attach(&used_tile.container, 0, 0, 1, 1);
-        kpi_grid.attach(&avail_tile.container, 1, 0, 1, 1);
-        kpi_grid.attach(&cache_tile.container, 2, 0, 1, 1);
-        kpi_grid.attach(&swap_tile.container, 3, 0, 1, 1);
-        content.append(&kpi_grid);
+        let dials_row = gtk4::Grid::builder()
+            .column_spacing(8)
+            .column_homogeneous(true)
+            .build();
+        let ram_dial = RingGauge::new(136, Rgb::TEAL, "RAM");
+        let swap_dial = RingGauge::new(136, Rgb::VIOLET, "SWAP");
+        dials_row.attach(ram_dial.widget(), 0, 0, 1, 1);
+        dials_row.attach(swap_dial.widget(), 1, 0, 1, 1);
+        dials_card.append(&dials_row);
 
-        // ---- Row 2: Live Memory & Swap Graph ----
+        let ram_bar = UsageBar::new("Active RAM", Some("sysscope-bar-teal"));
+        let cache_bar = UsageBar::new("Page Cache & Buffers", Some("sysscope-bar-blue"));
+        let swap_bar = UsageBar::new("Swap Space", Some("sysscope-bar-violet"));
+        dials_card.append(&ram_bar.container);
+        dials_card.append(&cache_bar.container);
+        dials_card.append(&swap_bar.container);
+
         let graph_card = card_box(10);
         let hdr = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-        let title = eyebrow_label("Memory & Swap History (60s)");
+        let title = eyebrow_label("Memory & Swap Oscilloscope (60s)");
         title.set_hexpand(true);
 
         let legend = gtk4::Box::new(gtk4::Orientation::Horizontal, 14);
@@ -74,7 +80,7 @@ impl MemoryPage {
 
         let graph = LiveGraph::new(
             60,
-            175,
+            235,
             Rgb::TEAL,
             Some(Rgb::VIOLET),
             ScaleMode::Fixed {
@@ -83,57 +89,47 @@ impl MemoryPage {
             },
         );
         graph_card.append(graph.widget());
-        content.append(&graph_card);
 
-        // ---- Row 3: Utilization Bars + Detailed Breakdown ----
-        let lower_grid = gtk4::Grid::builder()
-            .column_spacing(12)
-            .row_spacing(12)
+        hero_grid.attach(&dials_card, 0, 0, 5, 1);
+        hero_grid.attach(&graph_card, 5, 0, 7, 1);
+        content.append(&hero_grid);
+
+        // ---- Detailed `/proc/meminfo` Breakdown (2-column card) ----
+        let details_grid = gtk4::Grid::builder()
+            .column_spacing(14)
+            .row_spacing(14)
             .column_homogeneous(true)
             .build();
 
-        let bars_card = card_box(12);
-        bars_card.append(&eyebrow_label("Utilization Breakdown"));
-
-        let ram_bar = UsageBar::new("Active / Used RAM", Some("sysscope-bar-teal"));
-        let cache_bar = UsageBar::new("Page Cache & Buffers", Some("sysscope-bar-blue"));
-        let swap_bar = UsageBar::new("Swap Allocation", Some("sysscope-bar-violet"));
-
-        bars_card.append(&ram_bar.container);
-        bars_card.append(&cache_bar.container);
-        bars_card.append(&swap_bar.container);
-
-        let details_card = card_box(6);
-        details_card.append(&eyebrow_label("Memory Details"));
-
+        let ram_details = card_box(8);
+        ram_details.append(&eyebrow_label("Physical RAM Details"));
         let total_val = gtk4::Label::new(Some("—"));
         let used_val = gtk4::Label::new(Some("—"));
         let avail_val = gtk4::Label::new(Some("—"));
         let free_val = gtk4::Label::new(Some("—"));
         let cached_val = gtk4::Label::new(Some("—"));
         let buffers_val = gtk4::Label::new(Some("—"));
+
+        ram_details.append(&kv_row("Total Physical RAM", &total_val));
+        ram_details.append(&kv_row("Used RAM", &used_val));
+        ram_details.append(&kv_row("Available RAM", &avail_val));
+        ram_details.append(&kv_row("Unallocated Free", &free_val));
+        ram_details.append(&kv_row("Page Cache", &cached_val));
+        ram_details.append(&kv_row("Kernel Buffers", &buffers_val));
+
+        let swap_details = card_box(8);
+        swap_details.append(&eyebrow_label("Swap & Virtual Memory"));
         let swap_total_val = gtk4::Label::new(Some("—"));
         let swap_used_val = gtk4::Label::new(Some("—"));
         let swap_free_val = gtk4::Label::new(Some("—"));
 
-        details_card.append(&kv_row("Total Physical RAM", &total_val));
-        details_card.append(&kv_row("Used RAM", &used_val));
-        details_card.append(&kv_row("Available RAM", &avail_val));
-        details_card.append(&kv_row("Unallocated Free", &free_val));
-        details_card.append(&kv_row("Page Cache", &cached_val));
-        details_card.append(&kv_row("Kernel Buffers", &buffers_val));
+        swap_details.append(&kv_row("Swap Total", &swap_total_val));
+        swap_details.append(&kv_row("Swap Used", &swap_used_val));
+        swap_details.append(&kv_row("Swap Free", &swap_free_val));
 
-        let div = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-        div.add_css_class("sysscope-divider");
-        details_card.append(&div);
-
-        details_card.append(&kv_row("Swap Total", &swap_total_val));
-        details_card.append(&kv_row("Swap Used", &swap_used_val));
-        details_card.append(&kv_row("Swap Free", &swap_free_val));
-
-        lower_grid.attach(&bars_card, 0, 0, 1, 1);
-        lower_grid.attach(&details_card, 1, 0, 1, 1);
-        content.append(&lower_grid);
+        details_grid.attach(&ram_details, 0, 0, 1, 1);
+        details_grid.attach(&swap_details, 1, 0, 1, 1);
+        content.append(&details_grid);
 
         let root = gtk4::ScrolledWindow::builder()
             .hscrollbar_policy(gtk4::PolicyType::Never)
@@ -144,10 +140,8 @@ impl MemoryPage {
 
         Self {
             root,
-            used_tile,
-            avail_tile,
-            cache_tile,
-            swap_tile,
+            ram_dial,
+            swap_dial,
             graph,
             ram_bar,
             cache_bar,
@@ -179,25 +173,19 @@ impl MemoryPage {
             0.0
         };
 
-        self.used_tile.set(
+        self.ram_dial.update(
+            used_pct / 100.0,
+            &format!("{:.0}%", used_pct),
             &format_bytes_compact(m.used_bytes),
-            &format!("{:.1}% of {}", used_pct, format_bytes_compact(m.total_bytes)),
-        );
-        self.avail_tile.set(
-            &format_bytes_compact(m.available_bytes),
-            &format!("{:.1}% available", 100.0 - used_pct),
-        );
-        self.cache_tile.set(
-            &format_bytes_compact(cache_total),
-            &format!("{:.1}% of total RAM", cache_pct),
         );
         if m.swap_total_bytes > 0 {
-            self.swap_tile.set(
+            self.swap_dial.update(
+                swap_pct / 100.0,
+                &format!("{:.0}%", swap_pct),
                 &format_bytes_compact(m.swap_used_bytes),
-                &format!("{:.1}% of {}", swap_pct, format_bytes_compact(m.swap_total_bytes)),
             );
         } else {
-            self.swap_tile.set("Disabled", "No swap configured");
+            self.swap_dial.update(0.0, "OFF", "No swap");
         }
 
         self.graph.push_pair(used_pct, swap_pct);

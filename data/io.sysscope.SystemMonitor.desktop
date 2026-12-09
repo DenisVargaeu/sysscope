@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=SysScope
+GenericName=System Monitor
+Comment=Blazingly fast, native Linux system monitor built with Rust, GTK4, and libadwaita
+Exec=sysscope
+Icon=io.sysscope.SystemMonitor
+Terminal=false
+Categories=System;Monitor;GTK;
+Keywords=system;monitor;cpu;memory;ram;processes;network;disk;storage;performance;telemetry;
+StartupNotify=true
+StartupWMClass=io.sysscope.SystemMonitor

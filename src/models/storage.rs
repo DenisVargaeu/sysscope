@@ -6,7 +6,6 @@ pub enum DeviceKind {
     Hdd,
     Removable,
     Virtual,
-    Unknown,
 }
 
 impl DeviceKind {
@@ -17,7 +16,6 @@ impl DeviceKind {
             Self::Hdd => "HDD",
             Self::Removable => "Removable",
             Self::Virtual => "Virtual",
-            Self::Unknown => "Storage",
         }
     }
 }
@@ -30,7 +28,6 @@ pub struct BlockDeviceInfo {
     pub vendor: String,
     pub size_bytes: u64,
     pub kind: DeviceKind,
-    pub removable: bool,
     pub partitions: Vec<String>,
 }
 

@@ -8,6 +8,7 @@ use libadwaita as adw;
 use libadwaita::prelude::*;
 
 use crate::monitor::start_monitor;
+use crate::system::format::{format_bytes_compact, format_freq_mhz, format_rate, format_uptime};
 use crate::system::sysinfo::collect_static_info;
 use crate::ui::pages::cpu::CpuPage;
 use crate::ui::pages::dashboard::DashboardPage;
@@ -27,7 +28,7 @@ struct NavItem {
 const NAV_ITEMS: &[NavItem] = &[
     NavItem {
         id: "dashboard",
-        title: "Dashboard",
+        title: "Overview",
         icon: "view-grid-symbolic",
     },
     NavItem {
@@ -57,26 +58,27 @@ const NAV_ITEMS: &[NavItem] = &[
     },
     NavItem {
         id: "system",
-        title: "System Info",
+        title: "System",
         icon: "dialog-information-symbolic",
     },
 ];
 
-/// Build and present the primary SysScope window with sidebar navigation and live background telemetry.
+/// Build the primary SysScope Cockpit window with a floating top segmented pill dock
+/// and a persistent bottom hardware telemetry status rail.
 pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     let static_info = collect_static_info();
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .title("SysScope")
-        .default_width(1140)
-        .default_height(740)
-        .width_request(760)
-        .height_request(520)
+        .default_width(1220)
+        .default_height(780)
+        .width_request(860)
+        .height_request(560)
         .build();
     window.add_css_class("sysscope-window");
 
-    // Default to refined dark Nothing OS / MD3 aesthetic; user can switch to Light anytime.
+    // Default to refined obsidian dark theme; user can toggle Light anytime.
     apply_theme(ThemeMode::Dark, &window);
     {
         let win_weak = window.downgrade();
@@ -87,7 +89,7 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
         });
     }
 
-    // Start off-thread Linux system telemetry worker (never blocks GTK main thread).
+    // Start off-thread Linux telemetry worker (never blocks GTK main thread).
     let (monitor_handle, snap_rx) = start_monitor(Duration::from_secs(1));
     let monitor_handle = Rc::new(monitor_handle);
 
@@ -108,7 +110,7 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
 
     let stack = gtk4::Stack::builder()
         .transition_type(gtk4::StackTransitionType::Crossfade)
-        .transition_duration(140)
+        .transition_duration(150)
         .vexpand(true)
         .hexpand(true)
         .build();
@@ -121,18 +123,16 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     stack.add_named(network_page.widget(), Some("network"));
     stack.add_named(system_info_page.widget(), Some("system"));
 
-    // ---- Sidebar Pane ----
-    let sidebar_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    sidebar_box.add_css_class("sysscope-sidebar-pane");
+    // =========================================================================
+    // TOP HEADERBAR: Brand Mark | Floating Segmented Pill Dock | Quick Controls
+    // =========================================================================
+    let header_bar = adw::HeaderBar::new();
+    header_bar.add_css_class("sysscope-headerbar");
 
-    let sidebar_header = adw::HeaderBar::builder()
-        .show_end_title_buttons(false)
-        .show_start_title_buttons(false)
-        .build();
-    sidebar_header.add_css_class("flat");
-
+    // Left: Crisp Brand Badge
     let brand_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
     brand_box.set_valign(gtk4::Align::Center);
+    brand_box.set_margin_start(4);
     let pulse_dot = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     pulse_dot.set_valign(gtk4::Align::Center);
     pulse_dot.add_css_class("sysscope-brand-dot");
@@ -140,57 +140,59 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     brand_lbl.add_css_class("sysscope-brand-title");
     brand_box.append(&pulse_dot);
     brand_box.append(&brand_lbl);
-    sidebar_header.set_title_widget(Some(&brand_box));
-    sidebar_box.append(&sidebar_header);
+    header_bar.pack_start(&brand_box);
 
-    let nav_list = gtk4::ListBox::new();
-    nav_list.set_selection_mode(gtk4::SelectionMode::Single);
-    nav_list.add_css_class("sysscope-nav-list");
-    nav_list.set_vexpand(true);
+    // Center: Floating Segmented Pill Navigation Dock
+    let nav_dock = gtk4::Box::new(gtk4::Orientation::Horizontal, 2);
+    nav_dock.add_css_class("sysscope-nav-dock");
+    nav_dock.set_valign(gtk4::Align::Center);
 
-    for item in NAV_ITEMS {
-        let row_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
+    let mut group_leader: Option<gtk4::ToggleButton> = None;
+    for (idx, item) in NAV_ITEMS.iter().enumerate() {
+        let btn_content = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
         let icon = gtk4::Image::from_icon_name(item.icon);
-        icon.set_pixel_size(16);
+        icon.set_pixel_size(14);
         let lbl = gtk4::Label::new(Some(item.title));
-        lbl.set_xalign(0.0);
-        row_box.append(&icon);
-        row_box.append(&lbl);
+        btn_content.append(&icon);
+        btn_content.append(&lbl);
 
-        let row = gtk4::ListBoxRow::new();
-        row.set_child(Some(&row_box));
-        nav_list.append(&row);
+        let btn = gtk4::ToggleButton::new();
+        btn.set_child(Some(&btn_content));
+        btn.add_css_class("sysscope-nav-btn");
+        btn.set_tooltip_text(Some(item.title));
+
+        if let Some(leader) = &group_leader {
+            btn.set_group(Some(leader));
+        } else {
+            btn.set_active(true);
+            group_leader = Some(btn.clone());
+        }
+
+        let stack_ref = stack.clone();
+        let proc_ref = processes_page.clone();
+        let target_id = item.id;
+        btn.connect_toggled(move |b| {
+            if b.is_active() {
+                stack_ref.set_visible_child_name(target_id);
+                if target_id == "processes" {
+                    proc_ref.on_activated();
+                }
+            }
+        });
+
+        if idx == 0 {
+            stack.set_visible_child_name(item.id);
+        }
+        nav_dock.append(&btn);
     }
+    header_bar.set_title_widget(Some(&nav_dock));
 
-    let nav_scroll = gtk4::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk4::PolicyType::Never)
-        .vexpand(true)
-        .child(&nav_list)
-        .build();
-    sidebar_box.append(&nav_scroll);
-
-    // Sidebar Footer: Polling Rate Selector + Hostname
-    let footer = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
-    footer.set_margin_start(12);
-    footer.set_margin_end(12);
-    footer.set_margin_top(8);
-    footer.set_margin_bottom(12);
-
-    let footer_div = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    footer_div.add_css_class("sysscope-divider");
-    footer.append(&footer_div);
-
-    let poll_row = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-    poll_row.set_margin_top(4);
-    let poll_lbl = gtk4::Label::new(Some("POLL"));
-    poll_lbl.add_css_class("sysscope-eyebrow");
-    poll_lbl.set_hexpand(true);
-    poll_lbl.set_xalign(0.0);
-    poll_lbl.set_valign(gtk4::Align::Center);
-
+    // Right: Compact Polling Rate, Pause/Resume, Refresh, Theme Toggle
     let intervals = gtk4::StringList::new(&["0.5s", "1.0s", "2.0s", "5.0s"]);
     let interval_dd = gtk4::DropDown::new(Some(intervals), gtk4::Expression::NONE);
     interval_dd.set_selected(1);
+    interval_dd.set_valign(gtk4::Align::Center);
+    interval_dd.set_tooltip_text(Some("Telemetry polling interval"));
     {
         let mh = monitor_handle.clone();
         interval_dd.connect_selected_notify(move |dd| {
@@ -204,61 +206,13 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
         });
     }
 
-    poll_row.append(&poll_lbl);
-    poll_row.append(&interval_dd);
-    footer.append(&poll_row);
-
-    let host_lbl = gtk4::Label::new(Some(&format!(
-        "{} · {}",
-        static_info.hostname, static_info.architecture
-    )));
-    host_lbl.set_xalign(0.0);
-    host_lbl.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    host_lbl.add_css_class("sysscope-muted");
-    host_lbl.add_css_class("sysscope-mono-sm");
-    footer.append(&host_lbl);
-
-    sidebar_box.append(&footer);
-
-    // ---- Main Content Pane ----
-    let content_toolbar = adw::ToolbarView::new();
-    content_toolbar.add_css_class("sysscope-content-pane");
-
-    let header_bar = adw::HeaderBar::new();
-    header_bar.add_css_class("sysscope-headerbar");
-
-    let window_title = adw::WindowTitle::new("Dashboard", &static_info.hostname);
-    header_bar.set_title_widget(Some(&window_title));
-
-    // Pause / Resume live updates button
     let paused = Rc::new(Cell::new(false));
     let pause_btn = gtk4::Button::builder()
         .icon_name("media-playback-pause-symbolic")
         .tooltip_text("Pause live monitoring")
         .build();
     pause_btn.add_css_class("flat");
-    {
-        let paused_ref = paused.clone();
-        let mh = monitor_handle.clone();
-        let toast = toast_overlay.clone();
-        pause_btn.connect_clicked(move |btn| {
-            let next = !paused_ref.get();
-            paused_ref.set(next);
-            mh.set_paused(next);
-            if next {
-                btn.set_icon_name("media-playback-start-symbolic");
-                btn.set_tooltip_text(Some("Resume live monitoring"));
-                toast.add_toast(adw::Toast::new("Live monitoring paused"));
-            } else {
-                btn.set_icon_name("media-playback-pause-symbolic");
-                btn.set_tooltip_text(Some("Pause live monitoring"));
-                mh.force_refresh();
-                toast.add_toast(adw::Toast::new("Live monitoring resumed"));
-            }
-        });
-    }
 
-    // Immediate Refresh button
     let refresh_btn = gtk4::Button::builder()
         .icon_name("view-refresh-symbolic")
         .tooltip_text("Refresh telemetry now")
@@ -266,12 +220,9 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     refresh_btn.add_css_class("flat");
     {
         let mh = monitor_handle.clone();
-        refresh_btn.connect_clicked(move |_| {
-            mh.force_refresh();
-        });
+        refresh_btn.connect_clicked(move |_| mh.force_refresh());
     }
 
-    // Dark / Light Theme Switcher button
     let theme_btn = gtk4::Button::builder()
         .icon_name("weather-clear-symbolic")
         .tooltip_text("Switch to Light theme")
@@ -297,69 +248,129 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     header_bar.pack_end(&theme_btn);
     header_bar.pack_end(&refresh_btn);
     header_bar.pack_end(&pause_btn);
+    header_bar.pack_end(&interval_dd);
 
-    content_toolbar.add_top_bar(&header_bar);
-    content_toolbar.set_content(Some(&stack));
+    // =========================================================================
+    // PERSISTENT BOTTOM HARDWARE TELEMETRY RAIL
+    // =========================================================================
+    let status_rail = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    status_rail.add_css_class("sysscope-status-rail");
 
-    // ---- NavigationSplitView (Responsive Native Sidebar) ----
-    let sidebar_page = adw::NavigationPage::builder()
-        .title("SysScope")
-        .child(&sidebar_box)
-        .build();
-    let content_page = adw::NavigationPage::builder()
-        .title("Dashboard")
-        .child(&content_toolbar)
-        .build();
+    let live_dot = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    live_dot.set_valign(gtk4::Align::Center);
+    live_dot.add_css_class("sysscope-status-dot-up");
 
-    let split_view = adw::NavigationSplitView::builder()
-        .sidebar(&sidebar_page)
-        .content(&content_page)
-        .min_sidebar_width(210.0)
-        .max_sidebar_width(250.0)
-        .sidebar_width_fraction(0.22)
-        .build();
+    let rail_state_lbl = gtk4::Label::new(Some("LIVE"));
+    let rail_cpu_lbl = gtk4::Label::new(Some("CPU 0.0%"));
+    let rail_mem_lbl = gtk4::Label::new(Some("RAM —"));
+    let rail_net_lbl = gtk4::Label::new(Some("NET ↓ 0 B/s ↑ 0 B/s"));
 
-    // Responsive breakpoint: collapse sidebar smoothly on narrower windows.
-    let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
-        adw::BreakpointConditionLengthType::MaxWidth,
-        820.0,
-        adw::LengthUnit::Sp,
-    ));
-    breakpoint.add_setter(&split_view, "collapsed", Some(&true.to_value()));
-    window.add_breakpoint(breakpoint);
+    let rail_spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+    rail_spacer.set_hexpand(true);
 
-    // Wire sidebar selection -> stack page switch
+    let rail_host_lbl = gtk4::Label::new(Some(&format!(
+        "{} · {}",
+        static_info.hostname, static_info.kernel_version
+    )));
+    rail_host_lbl.add_css_class("sysscope-muted");
+
+    let rail_uptime_lbl = gtk4::Label::new(Some("UP —"));
+
+    let make_sep = || {
+        let s = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+        s.set_valign(gtk4::Align::Center);
+        s.add_css_class("sysscope-rail-sep");
+        s
+    };
+
+    status_rail.append(&live_dot);
+    status_rail.append(&rail_state_lbl);
+    status_rail.append(&make_sep());
+    status_rail.append(&rail_cpu_lbl);
+    status_rail.append(&make_sep());
+    status_rail.append(&rail_mem_lbl);
+    status_rail.append(&make_sep());
+    status_rail.append(&rail_net_lbl);
+    status_rail.append(&rail_spacer);
+    status_rail.append(&rail_host_lbl);
+    status_rail.append(&make_sep());
+    status_rail.append(&rail_uptime_lbl);
+
+    // Wire pause button -> also updates bottom LIVE/PAUSED indicator
     {
-        let stack_ref = stack.clone();
-        let title_ref = window_title.clone();
-        let split_ref = split_view.clone();
-        let proc_ref = processes_page.clone();
-        nav_list.connect_row_selected(move |_, row| {
-            if let Some(row) = row {
-                let idx = row.index() as usize;
-                if let Some(item) = NAV_ITEMS.get(idx) {
-                    stack_ref.set_visible_child_name(item.id);
-                    title_ref.set_title(item.title);
-                    if item.id == "processes" {
-                        proc_ref.on_activated();
-                    }
-                    if split_ref.is_collapsed() {
-                        split_ref.set_show_content(true);
-                    }
-                }
+        let paused_ref = paused.clone();
+        let mh = monitor_handle.clone();
+        let toast = toast_overlay.clone();
+        let dot_ref = live_dot.clone();
+        let state_lbl = rail_state_lbl.clone();
+        pause_btn.connect_clicked(move |btn| {
+            let next = !paused_ref.get();
+            paused_ref.set(next);
+            mh.set_paused(next);
+            if next {
+                btn.set_icon_name("media-playback-start-symbolic");
+                btn.set_tooltip_text(Some("Resume live monitoring"));
+                dot_ref.remove_css_class("sysscope-status-dot-up");
+                dot_ref.add_css_class("sysscope-status-dot-down");
+                state_lbl.set_text("PAUSED");
+                toast.add_toast(adw::Toast::new("Live monitoring paused"));
+            } else {
+                btn.set_icon_name("media-playback-pause-symbolic");
+                btn.set_tooltip_text(Some("Pause live monitoring"));
+                dot_ref.remove_css_class("sysscope-status-dot-down");
+                dot_ref.add_css_class("sysscope-status-dot-up");
+                state_lbl.set_text("LIVE");
+                mh.force_refresh();
+                toast.add_toast(adw::Toast::new("Live monitoring resumed"));
             }
         });
     }
-    if let Some(first_row) = nav_list.row_at_index(0) {
-        nav_list.select_row(Some(&first_row));
-    }
 
-    toast_overlay.set_child(Some(&split_view));
+    // ---- Assemble Window Content ----
+    let toolbar_view = adw::ToolbarView::new();
+    toolbar_view.add_css_class("sysscope-content-pane");
+    toolbar_view.add_top_bar(&header_bar);
+    toolbar_view.set_content(Some(&stack));
+    toolbar_view.add_bottom_bar(&status_rail);
+
+    toast_overlay.set_child(Some(&toolbar_view));
     window.set_content(Some(&toast_overlay));
 
     // Consume background telemetry snapshots on the GLib main loop without blocking.
     glib::MainContext::default().spawn_local(async move {
         while let Ok(snapshot) = snap_rx.recv().await {
+            // Update bottom persistent telemetry rail
+            let freq_bit = snapshot
+                .cpu
+                .avg_freq_mhz
+                .map(|f| format!(" · {}", format_freq_mhz(f)))
+                .unwrap_or_default();
+            let temp_bit = snapshot
+                .cpu
+                .temperature_c
+                .map(|t| format!(" · {t:.0}°C"))
+                .unwrap_or_default();
+            rail_cpu_lbl.set_text(&format!(
+                "CPU {:.1}%{}{}",
+                snapshot.cpu.total_usage, freq_bit, temp_bit
+            ));
+            rail_mem_lbl.set_text(&format!(
+                "RAM {} / {}",
+                format_bytes_compact(snapshot.memory.used_bytes),
+                format_bytes_compact(snapshot.memory.total_bytes)
+            ));
+            rail_net_lbl.set_text(&format!(
+                "NET ↓ {}  ↑ {}",
+                format_rate(snapshot.network.total_rx_bytes_per_sec),
+                format_rate(snapshot.network.total_tx_bytes_per_sec)
+            ));
+            rail_uptime_lbl.set_text(&format!(
+                "UP {} · {} procs",
+                format_uptime(snapshot.uptime_secs),
+                snapshot.processes.len()
+            ));
+
+            // Dispatch to all pages
             dashboard_page.update(&snapshot);
             cpu_page.update(&snapshot);
             memory_page.update(&snapshot);

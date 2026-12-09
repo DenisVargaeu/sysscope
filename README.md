@@ -18,15 +18,40 @@
 </p>
 
 <p>
+  <a href="#-quick-install">Quick Install</a> •
   <a href="#-highlights">Highlights</a> •
   <a href="#-sections--telemetry">Sections</a> •
   <a href="#-blazingly-fast-by-design">Performance</a> •
   <a href="#-architecture">Architecture</a> •
-  <a href="#-build--run">Build &amp; Run</a> •
-  <a href="#-safety--permissions">Safety</a>
+  <a href="#-build-from-source">Build</a>
 </p>
 
 </div>
+
+---
+
+## ⚡ Quick Install
+
+Install **SysScope** (binary + SVG icon + `.desktop` launcher entry) with a single command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.sh | bash
+```
+
+<details>
+<summary><strong>More installer options (build from source / uninstall)</strong></summary>
+
+```bash
+# Build from source tuned for your CPU (-C target-cpu=native) + install .desktop entry
+curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.sh | bash -s -- --from-source
+
+# Cleanly remove binary, icon, and .desktop launcher entry
+curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.sh | bash -s -- --uninstall
+```
+
+> Requires runtime libraries `gtk4` and `libadwaita` installed on your system.
+
+</details>
 
 ---
 
@@ -64,18 +89,18 @@
 
 | Section | What You See | Linux Source |
 | :--- | :--- | :--- |
-| **Dashboard** | Live CPU & Network graphs, RAM & Swap bars, Disk summary, Uptime, CPU temp, Load avg, Hardware summary | `/proc/stat`, `/proc/meminfo`, `/proc/net/dev`, `hwmon` |
-| **CPU** | Overall 60s graph, User/Sys/I/O split, per-core utilization & clock speeds, model, cache, thermal sensor | `/proc/stat`, `/proc/cpuinfo`, `cpufreq`, `hwmon` / `thermal` |
-| **Memory** | Used, Available, Free, Page Cache, Kernel Buffers, Swap space, dual-series 60s RAM + Swap chart | `/proc/meminfo` |
+| **Overview** | Asymmetric Bento Cockpit: CPU smooth oscilloscope + live Core Spectrum Heatmap, Network oscilloscope, RAM & Storage radial dials (`RingGauge`), live Top 4 Processes, Swap & System Pulse | `/proc/stat`, `/proc/meminfo`, `/proc/net/dev`, `hwmon` |
+| **CPU** | Radial CPU dial + 60s smooth oscilloscope, User/Sys/I/O split, per-core utilization & clock speeds, model, cache, thermal sensor | `/proc/stat`, `/proc/cpuinfo`, `cpufreq`, `hwmon` / `thermal` |
+| **Memory** | Dual RAM & Swap radial dials, 60s dual-series oscilloscope, Used / Available / Free / Page Cache / Buffers / Swap breakdown | `/proc/meminfo` |
 | **Processes** | Virtualized `ColumnView`, instant search, sort by CPU / Memory / PID / Name, live inspector & safe signaling | `/proc/<pid>/stat`, `cmdline`, `io`, `libc::kill` |
 | **Storage** | Block devices (`NVMe`, `SSD`, `HDD`, `Removable`), partitions, mounted filesystems, capacity & usage bars | `/sys/block`, `/proc/mounts`, `libc::statvfs` |
-| **Network** | Interface switcher, live Download/Upload 60s graph, IPv4/IPv6, MAC, MTU, link speed, packet & error counters | `/proc/net/dev`, `/sys/class/net`, `libc::getifaddrs` |
-| **System Info** | Distro, Kernel, Hostname, Architecture, live Uptime, CPU, GPU(s), Motherboard & BIOS, one-click clipboard copy | `/etc/os-release`, `/sys/class/drm`, DMI, `/proc/uptime` |
+| **Network** | Interface switcher, live Download/Upload 60s oscilloscope, IPv4/IPv6, MAC, MTU, link speed, packet & error counters | `/proc/net/dev`, `/sys/class/net`, `libc::getifaddrs` |
+| **System** | Distro, Kernel, Hostname, Architecture, live Uptime, CPU, GPU(s), Motherboard & BIOS, one-click clipboard copy | `/etc/os-release`, `/sys/class/drm`, DMI, `/proc/uptime` |
 
-### Controls at a Glance
-- **Adaptive Sidebar** — Built with `adw::NavigationSplitView`; automatically collapses on narrow windows.
-- **Polling Cadence** — Live selector in the sidebar footer (`0.5s`, `1.0s`, `2.0s`, `5.0s`).
-- **Header Controls** — One-click **Pause / Resume**, **Refresh Now**, and **Dark / Light** theme toggle.
+### Cockpit Controls at a Glance
+- **Floating Segmented Pill Dock** — Centered navigation dock in the header bar for instant one-click view switching.
+- **Persistent Hardware Telemetry Rail** — Always-visible bottom status strip displaying `LIVE · CPU · RAM · NET · Host · Uptime · Procs`.
+- **Polling & Theme Controls** — Live polling interval selector (`0.5s`, `1.0s`, `2.0s`, `5.0s`), **Pause / Resume**, **Refresh Now**, and instant **Dark / Light** theme switching.
 
 ---
 
@@ -123,7 +148,7 @@ src/
 
 ---
 
-## 🚀 Build & Run
+## 🛠️ Build from Source
 
 ### 1. System Dependencies
 
@@ -174,12 +199,11 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 ./target/release/sysscope
 ```
 
-### 4. Install Locally
-
-Install the optimized binary into `~/.cargo/bin/sysscope`:
+### 4. Install Locally (with `.desktop` launcher)
 
 ```bash
-RUSTFLAGS="-C target-cpu=native" cargo install --path .
+# Installs ./target/release/sysscope + SVG icon + .desktop entry
+./install.sh
 ```
 
 ---

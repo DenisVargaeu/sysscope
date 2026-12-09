@@ -4,7 +4,6 @@ use gtk4::prelude::*;
 #[derive(Clone)]
 pub struct UsageBar {
     pub container: gtk4::Box,
-    pub title: gtk4::Label,
     pub value: gtk4::Label,
     pub progress: gtk4::ProgressBar,
 }
@@ -39,7 +38,6 @@ impl UsageBar {
 
         Self {
             container,
-            title,
             value,
             progress,
         }

@@ -245,7 +245,7 @@ impl CpuCollector {
         self.prev_total = Some(total_times);
         std::mem::swap(&mut self.prev_cores, &mut self.cur_cores);
 
-        let (load_avg, running_from_load, total_tasks) = read_loadavg(&mut self.small_buf);
+        let (load_avg, running_from_load) = read_loadavg(&mut self.small_buf);
         if procs_running == 0 {
             procs_running = running_from_load;
         }
@@ -269,7 +269,6 @@ impl CpuCollector {
             temp_source,
             load_avg,
             processes_running: procs_running,
-            processes_total: total_tasks,
         }
     }
 }
@@ -352,24 +351,24 @@ fn read_cpuinfo_fallback_freq() -> Option<f64> {
     }
 }
 
-fn read_loadavg(buf: &mut String) -> ([f64; 3], u32, u32) {
+fn read_loadavg(buf: &mut String) -> ([f64; 3], u32) {
     buf.clear();
     let Ok(mut file) = File::open("/proc/loadavg") else {
-        return ([0.0; 3], 0, 0);
+        return ([0.0; 3], 0);
     };
     if file.read_to_string(buf).is_err() {
-        return ([0.0; 3], 0, 0);
+        return ([0.0; 3], 0);
     }
     let mut parts = buf.split_whitespace();
     let l1 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0.0);
     let l5 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0.0);
     let l15 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0.0);
-    let (running, total) = parts
+    let running = parts
         .next()
         .and_then(|s| s.split_once('/'))
-        .map(|(r, t)| (r.parse().unwrap_or(0), t.parse().unwrap_or(0)))
-        .unwrap_or((0, 0));
-    ([l1, l5, l15], running, total)
+        .and_then(|(r, _)| r.parse().ok())
+        .unwrap_or(0);
+    ([l1, l5, l15], running)
 }
 
 fn read_temp_into(buf: &mut String, path: &Path) -> Option<f64> {

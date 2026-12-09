@@ -1,36 +1,77 @@
 /* ==========================================================================
-   SysScope — Material Design 3 + Nothing OS Inspired Native GTK4 Theme
-   Minimal surfaces, subtle 1px borders, crisp tabular telemetry typography
+   SysScope — Cockpit Bento + Nothing OS / Material Design 3 Native GTK4 Theme
+   Top segmented pill dock, persistent telemetry status rail, minimal 1px cards
    ========================================================================== */
 
-/* ---- Dark Theme Palette ---- */
+/* ---- Dark Theme Palette (overrides libadwaita native tokens seamlessly) ---- */
 window.sysscope-window.sysscope-dark {
-    background-color: #0e0f12;
-    color: #f1f3f5;
-}
-
-window.sysscope-window.sysscope-dark .sysscope-sidebar-pane {
-    background-color: #121418;
-    border-right: 1px solid rgba(255, 255, 255, 0.065);
+    --window-bg-color: #0b0c10;
+    --window-fg-color: #f1f3f6;
+    --view-bg-color: #13161d;
+    --view-fg-color: #f1f3f6;
+    --headerbar-bg-color: #0f1116;
+    --headerbar-fg-color: #f1f3f6;
+    --headerbar-backdrop-color: #0f1116;
+    --card-bg-color: #14171f;
+    --card-fg-color: #f1f3f6;
+    --popover-bg-color: #181c26;
+    --popover-fg-color: #f1f3f6;
+    --dialog-bg-color: #151821;
+    --dialog-fg-color: #f1f3f6;
+    --accent-bg-color: #f04654;
+    --accent-color: #f04654;
+    background-color: #0b0c10;
+    color: #f1f3f6;
 }
 
 window.sysscope-window.sysscope-dark .sysscope-content-pane {
-    background-color: #0e0f12;
+    background-color: #0c0d10;
 }
 
 window.sysscope-window.sysscope-dark headerbar.sysscope-headerbar {
-    background-color: #0e0f12;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background-color: #101216;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
     box-shadow: none;
 }
 
+window.sysscope-window.sysscope-dark .sysscope-nav-dock {
+    background-color: #171a21;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+window.sysscope-window.sysscope-dark togglebutton.sysscope-nav-btn {
+    color: #9ba3b4;
+}
+
+window.sysscope-window.sysscope-dark togglebutton.sysscope-nav-btn:hover:not(:checked) {
+    background-color: rgba(255, 255, 255, 0.055);
+    color: #e6e9ef;
+}
+
+window.sysscope-window.sysscope-dark togglebutton.sysscope-nav-btn:checked {
+    background-color: #242833;
+    color: #ffffff;
+    border: 1px solid rgba(230, 57, 70, 0.45);
+}
+
+window.sysscope-window.sysscope-dark .sysscope-status-rail {
+    background-color: #101216;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    color: #aeb6c5;
+}
+
 window.sysscope-window.sysscope-dark .sysscope-card {
-    background-color: #16181e;
+    background-color: #14161c;
     border: 1px solid rgba(255, 255, 255, 0.075);
 }
 
+window.sysscope-window.sysscope-dark .sysscope-card-hero {
+    background-color: #151820;
+    border: 1px solid rgba(230, 57, 70, 0.22);
+}
+
 window.sysscope-window.sysscope-dark .sysscope-card-subtle {
-    background-color: #1b1e26;
+    background-color: #1a1d25;
     border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -43,7 +84,7 @@ window.sysscope-window.sysscope-dark .sysscope-eyebrow {
 }
 
 window.sysscope-window.sysscope-dark .sysscope-pill {
-    background-color: #1e212a;
+    background-color: #1d2029;
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: #d6dae2;
 }
@@ -52,47 +93,77 @@ window.sysscope-window.sysscope-dark .sysscope-divider {
     background-color: rgba(255, 255, 255, 0.07);
 }
 
-window.sysscope-window.sysscope-dark list.sysscope-nav-list row:selected {
-    background-color: rgba(230, 57, 70, 0.14);
-    color: #ffffff;
-    border: 1px solid rgba(230, 57, 70, 0.32);
-}
-
-window.sysscope-window.sysscope-dark list.sysscope-nav-list row:hover:not(:selected) {
-    background-color: rgba(255, 255, 255, 0.045);
+window.sysscope-window.sysscope-dark .sysscope-rail-sep {
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
 window.sysscope-window.sysscope-dark progressbar.sysscope-bar trough {
-    background-color: #232732;
+    background-color: #222631;
 }
 
 window.sysscope-window.sysscope-dark columnview.sysscope-table {
-    background-color: #16181e;
+    background-color: #14161c;
 }
 
 window.sysscope-window.sysscope-dark columnview.sysscope-table > listview > row:selected {
     background-color: rgba(230, 57, 70, 0.16);
 }
 
-/* ---- Light Theme Palette ---- */
+/* ---- Light Theme Palette (overrides libadwaita native tokens seamlessly) ---- */
 window.sysscope-window.sysscope-light {
-    background-color: #f3f4f7;
-    color: #14171d;
-}
-
-window.sysscope-window.sysscope-light .sysscope-sidebar-pane {
-    background-color: #eaecef;
-    border-right: 1px solid rgba(0, 0, 0, 0.075);
+    --window-bg-color: #eef0f4;
+    --window-fg-color: #12151c;
+    --view-bg-color: #ffffff;
+    --view-fg-color: #12151c;
+    --headerbar-bg-color: #ffffff;
+    --headerbar-fg-color: #12151c;
+    --headerbar-backdrop-color: #ffffff;
+    --card-bg-color: #ffffff;
+    --card-fg-color: #12151c;
+    --popover-bg-color: #ffffff;
+    --popover-fg-color: #12151c;
+    --dialog-bg-color: #ffffff;
+    --dialog-fg-color: #12151c;
+    --accent-bg-color: #e03645;
+    --accent-color: #e03645;
+    background-color: #eef0f4;
+    color: #12151c;
 }
 
 window.sysscope-window.sysscope-light .sysscope-content-pane {
-    background-color: #f3f4f7;
+    background-color: #f1f2f5;
 }
 
 window.sysscope-window.sysscope-light headerbar.sysscope-headerbar {
-    background-color: #f3f4f7;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    background-color: #ffffff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: none;
+}
+
+window.sysscope-window.sysscope-light .sysscope-nav-dock {
+    background-color: #eceef2;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+window.sysscope-window.sysscope-light togglebutton.sysscope-nav-btn {
+    color: #555e6d;
+}
+
+window.sysscope-window.sysscope-light togglebutton.sysscope-nav-btn:hover:not(:checked) {
+    background-color: rgba(0, 0, 0, 0.045);
+    color: #151820;
+}
+
+window.sysscope-window.sysscope-light togglebutton.sysscope-nav-btn:checked {
+    background-color: #ffffff;
+    color: #111318;
+    border: 1px solid rgba(217, 45, 58, 0.36);
+}
+
+window.sysscope-window.sysscope-light .sysscope-status-rail {
+    background-color: #ffffff;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    color: #4b5362;
 }
 
 window.sysscope-window.sysscope-light .sysscope-card {
@@ -100,8 +171,13 @@ window.sysscope-window.sysscope-light .sysscope-card {
     border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
+window.sysscope-window.sysscope-light .sysscope-card-hero {
+    background-color: #ffffff;
+    border: 1px solid rgba(217, 45, 58, 0.28);
+}
+
 window.sysscope-window.sysscope-light .sysscope-card-subtle {
-    background-color: #f7f8fa;
+    background-color: #f6f7fa;
     border: 1px solid rgba(0, 0, 0, 0.07);
 }
 
@@ -123,14 +199,8 @@ window.sysscope-window.sysscope-light .sysscope-divider {
     background-color: rgba(0, 0, 0, 0.08);
 }
 
-window.sysscope-window.sysscope-light list.sysscope-nav-list row:selected {
-    background-color: rgba(217, 45, 58, 0.11);
-    color: #111318;
-    border: 1px solid rgba(217, 45, 58, 0.30);
-}
-
-window.sysscope-window.sysscope-light list.sysscope-nav-list row:hover:not(:selected) {
-    background-color: rgba(0, 0, 0, 0.04);
+window.sysscope-window.sysscope-light .sysscope-rail-sep {
+    background-color: rgba(0, 0, 0, 0.14);
 }
 
 window.sysscope-window.sysscope-light progressbar.sysscope-bar trough {
@@ -145,15 +215,46 @@ window.sysscope-window.sysscope-light columnview.sysscope-table > listview > row
     background-color: rgba(217, 45, 58, 0.12);
 }
 
-/* ---- Shared Layout & Surface Geometry ---- */
-.sysscope-card {
-    border-radius: 12px;
-    padding: 14px 16px;
+/* ---- Top Segmented Pill Dock ---- */
+.sysscope-nav-dock {
+    border-radius: 999px;
+    padding: 3px;
 }
 
-.sysscope-card-compact {
-    border-radius: 10px;
-    padding: 10px 12px;
+togglebutton.sysscope-nav-btn {
+    border-radius: 999px;
+    padding: 4px 11px;
+    min-height: 26px;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+togglebutton.sysscope-nav-btn:checked {
+    font-weight: 700;
+}
+
+/* ---- Bottom Live Hardware Telemetry Rail ---- */
+.sysscope-status-rail {
+    padding: 6px 16px;
+    font-family: monospace;
+    font-feature-settings: "tnum";
+    font-size: 11px;
+}
+
+.sysscope-rail-sep {
+    min-width: 1px;
+    min-height: 12px;
+}
+
+/* ---- Shared Layout & Surface Geometry ---- */
+.sysscope-card,
+.sysscope-card-hero {
+    border-radius: 14px;
+    padding: 14px 16px;
 }
 
 .sysscope-card-subtle {
@@ -163,8 +264,8 @@ window.sysscope-window.sysscope-light columnview.sysscope-table > listview > row
 
 .sysscope-brand-title {
     font-weight: 800;
-    font-size: 15px;
-    letter-spacing: 0.06em;
+    font-size: 13.5px;
+    letter-spacing: 0.09em;
 }
 
 .sysscope-brand-dot {
@@ -177,21 +278,21 @@ window.sysscope-window.sysscope-light columnview.sysscope-table > listview > row
 .sysscope-status-dot-up {
     background-color: #22c55e;
     border-radius: 999px;
-    min-width: 8px;
-    min-height: 8px;
+    min-width: 7px;
+    min-height: 7px;
 }
 
 .sysscope-status-dot-down {
     background-color: #6b7280;
     border-radius: 999px;
-    min-width: 8px;
-    min-height: 8px;
+    min-width: 7px;
+    min-height: 7px;
 }
 
 .sysscope-eyebrow {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.10em;
 }
 
 .sysscope-section-title {
@@ -203,14 +304,14 @@ window.sysscope-window.sysscope-light columnview.sysscope-table > listview > row
 .sysscope-hero-value {
     font-family: monospace;
     font-feature-settings: "tnum";
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
 }
 
 .sysscope-metric-value {
     font-family: monospace;
     font-feature-settings: "tnum";
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 700;
 }
 
@@ -259,29 +360,6 @@ window.sysscope-window.sysscope-light columnview.sysscope-table > listview > row
     border-radius: 999px;
     padding: 2px 9px;
     font-size: 11px;
-    font-weight: 700;
-}
-
-/* ---- Sidebar Navigation ---- */
-list.sysscope-nav-list {
-    background-color: transparent;
-    padding: 4px 8px;
-}
-
-list.sysscope-nav-list row {
-    border-radius: 9px;
-    padding: 8px 10px;
-    margin-bottom: 3px;
-    border: 1px solid transparent;
-    transition: background-color 140ms ease;
-}
-
-list.sysscope-nav-list row label {
-    font-size: 13px;
-    font-weight: 500;
-}
-
-list.sysscope-nav-list row:selected label {
     font-weight: 700;
 }
 
