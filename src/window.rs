@@ -129,7 +129,7 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     let header_bar = adw::HeaderBar::new();
     header_bar.add_css_class("sysscope-headerbar");
 
-    // Left: Crisp Brand Badge
+    // Left: Crisp Brand Badge + Version Pill
     let brand_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
     brand_box.set_valign(gtk4::Align::Center);
     brand_box.set_margin_start(4);
@@ -138,8 +138,13 @@ pub fn build_main_window(app: &adw::Application) -> adw::ApplicationWindow {
     pulse_dot.add_css_class("sysscope-brand-dot");
     let brand_lbl = gtk4::Label::new(Some("SYSSCOPE"));
     brand_lbl.add_css_class("sysscope-brand-title");
+    let ver_pill = gtk4::Label::new(Some(&crate::version::badge()));
+    ver_pill.add_css_class("sysscope-pill");
+    ver_pill.add_css_class("sysscope-mono-sm");
+    ver_pill.set_tooltip_text(Some(&format!("SysScope {}", crate::version::detailed())));
     brand_box.append(&pulse_dot);
     brand_box.append(&brand_lbl);
+    brand_box.append(&ver_pill);
     header_bar.pack_start(&brand_box);
 
     // Center: Floating Segmented Pill Navigation Dock

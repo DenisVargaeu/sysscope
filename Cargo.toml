@@ -1,6 +1,6 @@
 [package]
 name = "sysscope"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "SysScope — Native Linux System Monitor built with Rust, GTK4, and libadwaita"
 license = "MIT"
@@ -11,6 +11,8 @@ gtk4 = { version = "0.11", features = ["v4_14"] }
 libadwaita = { version = "0.9", features = ["v1_5"] }
 async-channel = "2.3"
 libc = "0.2"
+ratatui = { version = "0.30", features = ["crossterm_0_29"] }
+crossterm = "0.29"
 
 [profile.release]
 opt-level = 3

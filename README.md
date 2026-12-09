@@ -12,17 +12,17 @@
   <img src="https://img.shields.io/badge/Rust-Stable-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
   <img src="https://img.shields.io/badge/GTK4-Native_UI-24292f?style=for-the-badge&logo=gtk&logoColor=white" alt="GTK4" />
   <img src="https://img.shields.io/badge/libadwaita-Adaptive-24292f?style=for-the-badge&logo=gnome&logoColor=white" alt="libadwaita" />
+  <img src="https://img.shields.io/badge/Ratatui-TUI_(-t)-14b8a6?style=for-the-badge&logo=gnubash&logoColor=white" alt="Ratatui TUI" />
   <img src="https://img.shields.io/badge/Linux-%2Fproc%20%26%20%2Fsys-e63946?style=for-the-badge&logo=linux&logoColor=white" alt="Linux" />
-  <img src="https://img.shields.io/badge/Electron-0%25-14b8a6?style=for-the-badge" alt="Zero Electron" />
   <img src="https://img.shields.io/badge/License-MIT-555555?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
   <a href="#-quick-install">Quick Install</a> •
   <a href="#-highlights">Highlights</a> •
+  <a href="#-terminal-mode-tui">TUI Mode</a> •
   <a href="#-sections--telemetry">Sections</a> •
   <a href="#-blazingly-fast-by-design">Performance</a> •
-  <a href="#-architecture">Architecture</a> •
   <a href="#-build-from-source">Build</a>
 </p>
 
@@ -39,9 +39,12 @@ curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.
 ```
 
 <details>
-<summary><strong>More installer options (build from source / uninstall)</strong></summary>
+<summary><strong>Update, build from source, or uninstall</strong></summary>
 
 ```bash
+# Update to the latest GitHub Release (with SHA-256 checksum verification)
+curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/update.sh | bash
+
 # Build from source tuned for your CPU (-C target-cpu=native) + install .desktop entry
 curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.sh | bash -s -- --from-source
 
@@ -82,6 +85,30 @@ curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/uninstal
     </td>
   </tr>
 </table>
+
+---
+
+## 🖥️ Terminal Mode (TUI)
+
+Run SysScope directly inside any terminal — including over **SSH** or on headless Linux servers (GTK is never initialized in TUI mode):
+
+```bash
+sysscope -t
+# or
+sysscope --tui
+```
+
+| Key | Action |
+| :--- | :--- |
+| `1` – `7` / `Tab` / `←` `→` / `h` `l` | Switch tabs (`Overview`, `CPU`, `Memory`, `Processes`, `Storage`, `Network`, `System`) |
+| `Space` | Pause / Resume live telemetry |
+| `+` / `-` | Faster / Slower polling interval (`0.5s`, `1.0s`, `2.0s`, `5.0s`) |
+| `R` | Force immediate refresh |
+| `↑` `↓` / `j` `k` / `PgUp` `PgDn` / `g` `G` | Navigate processes list |
+| `/` | Filter processes live (`Esc` clears filter) |
+| `c` / `m` / `p` / `n` / `r` | Sort processes by CPU, Memory, PID, Name, or Reverse order |
+| `x` / `K` / `z` / `Z` | Signal selected process (`SIGTERM`, `SIGKILL`, `SIGSTOP`, `SIGCONT`) with confirmation modal |
+| `q` / `Ctrl+C` | Quit cleanly |
 
 ---
 

@@ -74,6 +74,7 @@ impl SystemInfoPage {
         let os_card = card_box(8);
         os_card.append(&eyebrow_label("Operating System"));
         let uptime_val = gtk4::Label::new(Some("—"));
+        os_card.append(&kv_row("SysScope", &gtk4::Label::new(Some(&crate::version::detailed()))));
         os_card.append(&kv_row("Distribution", &gtk4::Label::new(Some(&static_info.os_pretty_name))));
         os_card.append(&kv_row("Kernel", &gtk4::Label::new(Some(&static_info.kernel_version))));
         os_card.append(&kv_row("Hostname", &gtk4::Label::new(Some(&static_info.hostname))));
@@ -177,6 +178,7 @@ impl SystemInfoPage {
 
 fn build_clipboard_summary(info: &SystemStaticInfo) -> String {
     let mut lines = vec![
+        format!("SysScope: {}", crate::version::detailed()),
         format!("OS: {}", info.os_pretty_name),
         format!("Kernel: {}", info.kernel_version),
         format!("Hostname: {}", info.hostname),
