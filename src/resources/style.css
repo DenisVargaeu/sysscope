@@ -1,0 +1,371 @@
+/* ==========================================================================
+   SysScope — Material Design 3 + Nothing OS Inspired Native GTK4 Theme
+   Minimal surfaces, subtle 1px borders, crisp tabular telemetry typography
+   ========================================================================== */
+
+/* ---- Dark Theme Palette ---- */
+window.sysscope-window.sysscope-dark {
+    background-color: #0e0f12;
+    color: #f1f3f5;
+}
+
+window.sysscope-window.sysscope-dark .sysscope-sidebar-pane {
+    background-color: #121418;
+    border-right: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+window.sysscope-window.sysscope-dark .sysscope-content-pane {
+    background-color: #0e0f12;
+}
+
+window.sysscope-window.sysscope-dark headerbar.sysscope-headerbar {
+    background-color: #0e0f12;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+}
+
+window.sysscope-window.sysscope-dark .sysscope-card {
+    background-color: #16181e;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+window.sysscope-window.sysscope-dark .sysscope-card-subtle {
+    background-color: #1b1e26;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+window.sysscope-window.sysscope-dark .sysscope-muted {
+    color: #8b92a1;
+}
+
+window.sysscope-window.sysscope-dark .sysscope-eyebrow {
+    color: #7d8594;
+}
+
+window.sysscope-window.sysscope-dark .sysscope-pill {
+    background-color: #1e212a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #d6dae2;
+}
+
+window.sysscope-window.sysscope-dark .sysscope-divider {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+window.sysscope-window.sysscope-dark list.sysscope-nav-list row:selected {
+    background-color: rgba(230, 57, 70, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(230, 57, 70, 0.32);
+}
+
+window.sysscope-window.sysscope-dark list.sysscope-nav-list row:hover:not(:selected) {
+    background-color: rgba(255, 255, 255, 0.045);
+}
+
+window.sysscope-window.sysscope-dark progressbar.sysscope-bar trough {
+    background-color: #232732;
+}
+
+window.sysscope-window.sysscope-dark columnview.sysscope-table {
+    background-color: #16181e;
+}
+
+window.sysscope-window.sysscope-dark columnview.sysscope-table > listview > row:selected {
+    background-color: rgba(230, 57, 70, 0.16);
+}
+
+/* ---- Light Theme Palette ---- */
+window.sysscope-window.sysscope-light {
+    background-color: #f3f4f7;
+    color: #14171d;
+}
+
+window.sysscope-window.sysscope-light .sysscope-sidebar-pane {
+    background-color: #eaecef;
+    border-right: 1px solid rgba(0, 0, 0, 0.075);
+}
+
+window.sysscope-window.sysscope-light .sysscope-content-pane {
+    background-color: #f3f4f7;
+}
+
+window.sysscope-window.sysscope-light headerbar.sysscope-headerbar {
+    background-color: #f3f4f7;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    box-shadow: none;
+}
+
+window.sysscope-window.sysscope-light .sysscope-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+window.sysscope-window.sysscope-light .sysscope-card-subtle {
+    background-color: #f7f8fa;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+window.sysscope-window.sysscope-light .sysscope-muted {
+    color: #5b6370;
+}
+
+window.sysscope-window.sysscope-light .sysscope-eyebrow {
+    color: #666e7d;
+}
+
+window.sysscope-window.sysscope-light .sysscope-pill {
+    background-color: #ebedf2;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #2a2f3a;
+}
+
+window.sysscope-window.sysscope-light .sysscope-divider {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+window.sysscope-window.sysscope-light list.sysscope-nav-list row:selected {
+    background-color: rgba(217, 45, 58, 0.11);
+    color: #111318;
+    border: 1px solid rgba(217, 45, 58, 0.30);
+}
+
+window.sysscope-window.sysscope-light list.sysscope-nav-list row:hover:not(:selected) {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+window.sysscope-window.sysscope-light progressbar.sysscope-bar trough {
+    background-color: #e3e6ed;
+}
+
+window.sysscope-window.sysscope-light columnview.sysscope-table {
+    background-color: #ffffff;
+}
+
+window.sysscope-window.sysscope-light columnview.sysscope-table > listview > row:selected {
+    background-color: rgba(217, 45, 58, 0.12);
+}
+
+/* ---- Shared Layout & Surface Geometry ---- */
+.sysscope-card {
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.sysscope-card-compact {
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.sysscope-card-subtle {
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.sysscope-brand-title {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+}
+
+.sysscope-brand-dot {
+    background-color: #e63946;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-status-dot-up {
+    background-color: #22c55e;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-status-dot-down {
+    background-color: #6b7280;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+}
+
+.sysscope-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.sysscope-hero-value {
+    font-family: monospace;
+    font-feature-settings: "tnum";
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.sysscope-metric-value {
+    font-family: monospace;
+    font-feature-settings: "tnum";
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sysscope-mono {
+    font-family: monospace;
+    font-feature-settings: "tnum";
+}
+
+.sysscope-mono-sm {
+    font-family: monospace;
+    font-feature-settings: "tnum";
+    font-size: 11.5px;
+}
+
+.sysscope-pill {
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sysscope-pill-accent {
+    background-color: rgba(230, 57, 70, 0.16);
+    border: 1px solid rgba(230, 57, 70, 0.35);
+    color: #e63946;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sysscope-pill-ok {
+    background-color: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.32);
+    color: #22c55e;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sysscope-pill-warn {
+    background-color: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    color: #f59e0b;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ---- Sidebar Navigation ---- */
+list.sysscope-nav-list {
+    background-color: transparent;
+    padding: 4px 8px;
+}
+
+list.sysscope-nav-list row {
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 3px;
+    border: 1px solid transparent;
+    transition: background-color 140ms ease;
+}
+
+list.sysscope-nav-list row label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+list.sysscope-nav-list row:selected label {
+    font-weight: 700;
+}
+
+/* ---- Telemetry Progress Bars ---- */
+progressbar.sysscope-bar trough {
+    min-height: 6px;
+    border-radius: 999px;
+}
+
+progressbar.sysscope-bar progress {
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: #e63946;
+}
+
+progressbar.sysscope-bar-teal progress {
+    background-color: #14b8a6;
+}
+
+progressbar.sysscope-bar-violet progress {
+    background-color: #8b5cf6;
+}
+
+progressbar.sysscope-bar-amber progress {
+    background-color: #f59e0b;
+}
+
+progressbar.sysscope-bar-blue progress {
+    background-color: #3b82f6;
+}
+
+/* ---- Process Table ---- */
+columnview.sysscope-table {
+    border-radius: 10px;
+}
+
+columnview.sysscope-table header button {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 6px 10px;
+}
+
+columnview.sysscope-table > listview > row {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+/* ---- Legend Swatches ---- */
+.sysscope-swatch-cpu {
+    background-color: #e63946;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-swatch-mem {
+    background-color: #14b8a6;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-swatch-swap {
+    background-color: #8b5cf6;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-swatch-rx {
+    background-color: #14b8a6;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-swatch-tx {
+    background-color: #f59e0b;
+    border-radius: 999px;
+    min-width: 8px;
+    min-height: 8px;
+}
+
+.sysscope-divider {
+    min-height: 1px;
+}

@@ -1,0 +1,13 @@
+# Rust / Cargo build outputs
+/target/
+
+# Editor & OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Local tooling metadata
+.kdenlive-mcp/
