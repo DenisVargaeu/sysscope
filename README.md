@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.
 curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.sh | bash -s -- --from-source
 
 # Cleanly remove binary, icon, and .desktop launcher entry
-curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/DenisVargaeu/sysscope/main/uninstall.sh | bash
 ```
 
 > Requires runtime libraries `gtk4` and `libadwaita` installed on your system.
